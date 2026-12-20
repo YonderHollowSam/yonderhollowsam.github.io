@@ -18,7 +18,7 @@
     } catch { return null; }
   }
 
-  function configure(transition, from, to, viewportFade = false) {
+  function configure(transition, from, to, viewportFade = false, arriving = false) {
     // The outgoing ready promise rejects normally once its document is hidden.
     transition.ready.catch(() => {});
     transition.updateCallbackDone?.catch(() => {});
@@ -38,10 +38,14 @@
     } else {
       root.dataset.worldTransition = viewportFade ? 'viewport-fade' : reducedMotion.matches || !from ? 'fade' : `${from}-to-${to}`;
     }
+    if (arriving && from && !homeNavigation && !viewportFade && !reducedMotion.matches) {
+      root.dataset.headerFrom = from;
+    }
     const cleanup = () => {
       if (activeTransition !== transition) return;
       delete root.dataset.worldTransition;
       delete root.dataset.transitionScope;
+      delete root.dataset.headerFrom;
       root.style.removeProperty('--world-viewport');
       activeTransition = undefined;
     };
@@ -82,7 +86,7 @@
     const handoff = takeHandoff(to);
     if (event.viewTransition) {
       const from = worldAt(window.navigation?.activation?.from?.url) || handoff?.from;
-      configure(event.viewTransition, from, to, handoff?.viewportFade === true);
+      configure(event.viewTransition, from, to, handoff?.viewportFade === true, true);
     }
   });
 
@@ -114,5 +118,6 @@
   }
   document.addEventListener('pointerdown', finishEarly, {capture: true, passive: true});
   document.addEventListener('keydown', finishEarly, {capture: true});
+  document.addEventListener('wheel', finishEarly, {capture: true, passive: true});
   reducedMotion.addEventListener('change', finishEarly);
 })();

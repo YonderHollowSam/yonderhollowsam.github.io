@@ -36,7 +36,7 @@ html:has(.home-page) { color-scheme: dark; }
 .home-scroll[data-scroll-effects="on"] .home-intro.is-visible .terminal-cursor { animation: cursor-blink 1.3s step-end infinite; }
 @keyframes cursor-blink { 0%, 45% { opacity: .8; } 46%, 100% { opacity: 0; } }
 
-.chapter { --reveal: 1; --exit-visibility: 1; --scan-opacity: 0; position: relative; min-height: 100svh; }
+.chapter { --reveal: 1; position: relative; min-height: 100svh; }
 .chapter-scene {
   position: relative;
   isolation: isolate;
@@ -69,8 +69,8 @@ html:has(.home-page) { color-scheme: dark; }
 }
 .chapter h2 { margin: 0; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.4; font-weight: 400; }
 .chapter h2 a { display: inline-block; white-space: nowrap; color: var(--ink); text-decoration: none; }
-.chapter h2 a::after { content: ">"; display: inline-block; margin-left: .38em; color: var(--link); opacity: 0; }
-.chapter h2 a:is(:hover, :focus-visible)::after { opacity: 1; }
+.chapter h2 a::after { content: ">"; display: inline-block; margin-left: .38em; color: var(--link); opacity: 0; transform: translateX(-.18em); transition: opacity 120ms ease-out, transform 160ms ease-out; }
+.chapter h2 a:is(:hover, :focus-visible)::after { opacity: 1; transform: none; }
 .chapter h2 a:focus-visible, .chapter-art:focus-visible { outline: 1px solid var(--link); outline-offset: 8px; }
 .chapter-art {
   display: block;
@@ -85,21 +85,24 @@ html:has(.home-page) { color-scheme: dark; }
 .chapter--academic .chapter-scene { background: #0a2f21; }
 .chapter--academic .chapter-layout { max-width: 1600px; grid-template-columns: max-content minmax(0, 1fr); gap: clamp(24px, 3.6vw, 56px); padding: 40px 32px 40px 64px; }
 .chapter--academic .chapter-art { container: schematic / size; height: min(78svh, 800px); background: transparent; }
-.cpu-architecture { --cpu-open: 1; --cpu-core: 1; --cpu-detail: 1; --cpu-bus: 1; --cpu-io: 1; }
+.cpu-architecture {
+  --cpu-open: 1; --cpu-io: 1; --cpu-cover: 0;
+  --cpu-fetch: 1; --cpu-execute: 1; --cpu-detail: 1; --cpu-bus: 1; --cpu-live: 0;
+}
 .cpu-diagram { display: block; width: 100%; height: 100%; overflow: visible; }
 .cpu-diagram text { fill: #e5f2d9; font: 400 18px "Fira Code", Consolas, "Courier New", monospace; text-anchor: middle; }
-.cpu-assembly { transform-box: view-box; transform-origin: 600px 400px; transform: scale(calc(.52 + var(--cpu-open) * .48)); }
+.cpu-diagram { transform-origin: center; transform: scale(calc(.52 + var(--cpu-open) * .48)); }
+.chapter--academic.is-current .cpu-diagram { will-change: transform; }
 .cpu-package { fill: #0d402c; stroke: var(--chip-gold); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .cpu-die-boundary { fill: none; stroke: #4b8053; stroke-width: 1; }
 .cpu-pin-one { fill: #ebce83; }
 .cpu-architecture:focus-visible { outline: none; }
 .cpu-architecture:focus-visible .cpu-package { stroke: #fff0bd; stroke-width: 2; }
 .cpu-pins { fill: #c4a258; stroke: #ebcf86; stroke-width: .5; }
-.cpu-diagram .cpu-cover-label { font-size: 38px; opacity: calc(1 - var(--cpu-core)); }
-.cpu-core { opacity: var(--cpu-core); }
-.cpu-stage { transform-box: view-box; transform: translateX(calc((1 - var(--cpu-core)) * var(--cpu-shift))); }
-.cpu-fetch { --cpu-shift: 28px; }
-.cpu-execute { --cpu-shift: -28px; }
+.cpu-diagram .cpu-cover-label { font-size: 38px; opacity: var(--cpu-cover); }
+.cpu-stage { opacity: var(--stage); transform: translateY(calc((1 - var(--stage)) * 12px)); }
+.cpu-fetch { --stage: var(--cpu-fetch); }
+.cpu-execute { --stage: var(--cpu-execute); }
 .cpu-stage-boundary { fill: #103a29; stroke: #6a9c74; stroke-width: 1; }
 .cpu-diagram .cpu-stage-label { fill: #cbe3b5; font-size: 16px; }
 .cpu-block { fill: #1b5b3d; stroke: #a6b56a; stroke-width: 1.2; }
@@ -107,14 +110,23 @@ html:has(.home-page) { color-scheme: dark; }
 .cpu-details { opacity: var(--cpu-detail); }
 .cpu-register-rows { fill: url(#cpu-register-rows); }
 .cpu-diagram #cpu-register-rows path { stroke: #74a761; }
-.cpu-diagram #cpu-arrow path { fill: var(--chip-gold); }
+.cpu-diagram #cpu-arrow path {
+  fill: var(--chip-gold);
+  opacity: clamp(0, calc((var(--cpu-bus) - .92) * 12.5), 1);
+}
 .cpu-pipeline-register { fill: #d2b66b; }
 .cpu-bus { opacity: var(--cpu-bus); }
 .cpu-datapath { fill: none; stroke: var(--chip-gold); stroke-width: 1.6; }
+/* All data paths use pathLength=100. Scrolling back retracts the exact same paths. */
+.home-scroll[data-scroll-effects="on"] .cpu-datapath path {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: calc(100 * (1 - var(--cpu-bus)));
+}
+.cpu-control-path, .cpu-junctions { opacity: var(--cpu-bus); }
 .cpu-junctions { fill: var(--chip-gold); }
 .cpu-control-path { fill: none; stroke: #83bb72; stroke-width: 1.2; stroke-dasharray: 4 4; }
-.cpu-io { opacity: var(--cpu-io); }
-.cpu-traces { fill: none; stroke: var(--chip-gold); stroke-width: 1.45; opacity: calc(var(--cpu-io) * .72); }
+.cpu-traces { fill: none; stroke: var(--chip-gold); stroke-width: 1.45; opacity: calc(.2 + var(--cpu-io) * .52); }
+.cpu-signals { opacity: var(--cpu-live); }
 .cpu-signals { fill: none; stroke: var(--chip-signal); stroke-width: 1.6; stroke-linecap: butt; }
 .cpu-signals > :is(path, use) { stroke-dasharray: 100 100; stroke-dashoffset: 100; opacity: 0; }
 .cpu-io-signals > use:not(.is-energized) { display: none; }
@@ -145,40 +157,64 @@ html:has(.home-page) { color-scheme: dark; }
 .chapter--games .chapter-art img { object-fit: contain; mix-blend-mode: screen; }
 .chapter--anime { --ink: #eee0ed; --link: #d9b5d4; }
 .chapter--anime .chapter-scene { background: #17131c; }
-.anime-strip { display: none; position: absolute; inset: 0; background: url("../images/anime/sao.webp") center / cover; pointer-events: none; }
-.anime-strip--left { clip-path: inset(0 66.65% 0 0); }
-.anime-strip--middle { clip-path: inset(0 33.3% 0 33.3%); }
-.anime-strip--right { clip-path: inset(0 0 0 66.6%); }
+/* Follow the 16:9 source crop rather than slicing through faces at fixed thirds.
+   On narrow artwork the seams sit closer to the center. */
+.chapter--anime .chapter-art { container: illustration / size; }
+.anime-strip {
+  --edge: 33.333%;
+  display: none; position: absolute; inset: 0;
+  background: url("../images/anime/sao.webp") center / cover; pointer-events: none;
+}
+@container illustration (aspect-ratio >= 13/10) {
+  .anime-strip { --edge: calc(50% - max(25%, 44.5cqh)); }
+}
+@container illustration (aspect-ratio < 13/10) {
+  .anime-strip { --edge: calc(50% - 12.5cqh); }
+}
+.anime-strip--left { clip-path: inset(0 calc(100% - var(--edge) - .5px) 0 0); }
+.anime-strip--middle { clip-path: inset(0 var(--edge)); }
+.anime-strip--right { clip-path: inset(0 0 0 calc(100% - var(--edge) - .5px)); }
 
 /* Enhancement only: the unenhanced document always shows its links and artwork. */
 .home-scroll[data-scroll-effects="on"] .chapter { min-height: 150svh; }
 .home-scroll[data-scroll-effects="on"] .chapter-scene { position: sticky; top: 0; }
-.home-scroll[data-scroll-effects="on"] .chapter-atmosphere { opacity: var(--exit-visibility); }
+.home-scroll[data-scroll-effects="on"] .chapter-atmosphere { opacity: var(--strength, 0); }
 
 .home-scroll[data-scroll-effects="on"] .chapter--games .chapter-art {
   clip-path: inset(calc((1 - var(--reveal)) * 50%) 0);
 }
-.home-scroll[data-scroll-effects="on"] .chapter--games .chapter-art img { transform: scale(calc(1.1 - var(--reveal) * .1)); }
+.home-scroll[data-scroll-effects="on"] .chapter--games .chapter-art img {
+  transform: scale(calc(1 + (1 - var(--reveal)) * .045));
+}
+/* Establish an opaque illustration early. Keep the center still for the last
+   part of the reveal while the outer columns settle around it. */
 .home-scroll[data-scroll-effects="on"] .chapter--anime .chapter-art { background: none; }
 .home-scroll[data-scroll-effects="on"] .chapter--anime .chapter-art img { opacity: 0; }
-.home-scroll[data-scroll-effects="on"] .anime-strip { display: block; opacity: var(--reveal); }
-.home-scroll[data-scroll-effects="on"] .anime-strip--left { transform: translateY(calc((1 - var(--reveal)) * 160px)); }
-.home-scroll[data-scroll-effects="on"] .anime-strip--middle { transform: translateY(calc((1 - var(--reveal)) * -120px)); }
-.home-scroll[data-scroll-effects="on"] .anime-strip--right { transform: translateY(calc((1 - var(--reveal)) * 220px)); }
+.home-scroll[data-scroll-effects="on"] .anime-strip { display: block; opacity: var(--panel-ink, 0); }
+.anime-strip--left { transform: translateY(calc(var(--left-offset, 0) * min(24%, 136px))); }
+.anime-strip--middle { transform: translateY(calc(var(--center-offset, 0) * max(-19%, -110px))); }
+.anime-strip--right { transform: translateY(calc(var(--right-offset, 0) * min(30%, 160px))); }
+.chapter--anime.is-current .anime-strip { will-change: transform; }
+.chapter--games.is-current .chapter-art { will-change: clip-path; }
 .home-scroll[data-scroll-effects="on"] .chapter--academic { min-height: 200svh; }
-.home-scroll[data-scroll-effects="on"] .cpu-signals > :is(path, use) { animation: circuit-conduct var(--flow-time, 2.6s) linear infinite; animation-delay: var(--phase); animation-play-state: paused; }
-.home-scroll[data-scroll-effects="on"]:not(.is-idle) .chapter--academic.is-current .cpu-signals > :is(path, use) { animation-play-state: running; }
-.home-scroll[data-scroll-effects="on"] .chapter--anime .chapter-backdrop { animation: illustrated-drift 18s ease-in-out infinite alternate; animation-play-state: paused; }
+.home-scroll[data-scroll-effects="on"] .cpu-signals > :is(path, use.is-energized) {
+  animation: circuit-conduct var(--flow-time, 3s) linear var(--phase, 0s) infinite paused;
+}
+.home-scroll[data-scroll-effects="on"]:not(.is-idle) .chapter--academic.is-conducting .cpu-signals > :is(path, use.is-energized) { animation-play-state: running; }
+.home-scroll[data-scroll-effects="on"] .chapter--anime .chapter-backdrop {
+  animation: illustrated-drift 18s ease-in-out infinite alternate paused;
+}
 .home-scroll[data-scroll-effects="on"]:not(.is-idle) .chapter--anime.is-current .chapter-backdrop { animation-play-state: running; }
 @keyframes circuit-conduct {
-  0%, 8% { opacity: 0; stroke-dashoffset: 100; }
-  12% { opacity: var(--conduct-opacity, .7); }
-  42%, 58% { opacity: var(--conduct-opacity, .7); stroke-dashoffset: 0; }
-  78%, 100% { opacity: 0; stroke-dashoffset: 0; }
+  0%, 4% { opacity: 0; stroke-dashoffset: 100; }
+  9% { opacity: var(--conduct-opacity, .76); }
+  31%, 38% { opacity: var(--conduct-opacity, .76); stroke-dashoffset: 0; }
+  60%, 100% { opacity: 0; stroke-dashoffset: 0; }
 }
-@keyframes illustrated-drift { from { transform: translate(-1.5%, 0) scale(1.04); } to { transform: translate(1.5%, -1%) scale(1.06); } }
-/* A keyboard visitor can open the image link without scrolling through an effect. */
-.home-scroll[data-scroll-effects="on"] .chapter:has(a:focus-visible) { --reveal: 1 !important; --scan-opacity: 0 !important; }
+@keyframes illustrated-drift { from { transform: translate(-1.35%, 0) scale(1.04); } to { transform: translate(1.35%, -1%) scale(1.055); } }
+/* Keyboard users can follow either link even with a partly revealed scene. */
+.home-scroll[data-scroll-effects="on"] .chapter:has(a:focus-visible) .chapter-art { --reveal: 1; }
+.home-scroll[data-scroll-effects="on"] .chapter:has(a:focus-visible) .anime-strip { opacity: 1; transform: none; }
 .home-footer { padding: 28px 5vw; background: #17131c; font-size: 12px; }
 .home-footer a { color: #b8aab8; }
 
@@ -218,6 +254,7 @@ html:has(.home-page) { color-scheme: dark; }
 }
 @media (prefers-reduced-motion: reduce) {
   .terminal-cursor { animation: none !important; }
+  .chapter h2 a::after { transform: none; transition: none; }
   .chapter { min-height: 100svh !important; }
   .chapter-scene { position: relative !important; }
   .chapter-art { clip-path: none !important; transform: none !important; }

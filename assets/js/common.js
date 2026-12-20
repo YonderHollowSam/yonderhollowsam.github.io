@@ -34,6 +34,11 @@ function setLibraryHistory(mode,url,state=null){
 }
 function showSiteDialog(dialog,opener){
   // Tapping a button does not always move focus to it before showModal().
+  const box=opener.getBoundingClientRect();
+  // A small change in scale follows the tapped cover, even on narrow screens.
+  const anchor=fraction=>Math.min(95,Math.max(5,100*fraction))+'%';
+  dialog.style.setProperty('--open-x',anchor((box.left+box.width/2)/innerWidth));
+  dialog.style.setProperty('--open-y',anchor((box.top+box.height/2)/innerHeight));
   opener.focus({preventScroll:true});
   dialog.showModal();
   dialog.scrollTop=0;

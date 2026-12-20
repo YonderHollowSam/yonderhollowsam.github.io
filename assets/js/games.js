@@ -18,6 +18,14 @@ const shelfButtons=[...document.querySelectorAll('.shelf-grid [data-game]')];
 let selected='ds3';
 let category='all';
 let requestId=0;
+const reduceArtwork=matchMedia('(prefers-reduced-motion: reduce)');
+let artworkFade;
+function finishArtworkFade(){
+  artworkFade?.finish();
+  artworkFade=null;
+}
+reduceArtwork.addEventListener('change',finishArtworkFade);
+window.addEventListener('pagehide',finishArtworkFade);
 let enlargeWhenReady=false;
 let artEntry=null;
 
@@ -46,14 +54,19 @@ function showArtwork(image,item,animate){
   image.height=1080;
   // Keep the previous image underneath until the decoded replacement is opaque.
   openArt.querySelector('.previous-art')?.remove();
-  previous.getAnimations?.().forEach(animation=>animation.finish());
+  finishArtworkFade();
   previous.removeAttribute('id');
   previous.className='previous-art';
   previous.setAttribute('aria-hidden','true');
   previous.before(image);
-  if(animate && image.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const reveal=image.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
-    reveal.finished.then(()=>previous.remove(),()=>previous.remove());
+  if(animate && image.animate && !reduceArtwork.matches){
+    const fade=image.animate([{opacity:0},{opacity:1}],{duration:180,easing:'cubic-bezier(.2,.72,.22,1)'});
+    artworkFade=fade;
+    const cleanup=()=>{
+      previous.remove();
+      if(artworkFade===fade)artworkFade=null;
+    };
+    fade.finished.then(cleanup,cleanup);
   }else previous.remove();
 }
 

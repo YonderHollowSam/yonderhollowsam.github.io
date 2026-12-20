@@ -12,4 +12,35 @@ html{scrollbar-gutter:stable}
 .site-footer a:active,.site-header a:active{ text-decoration:underline;text-underline-offset:4px}
 dialog{overscroll-behavior:contain}
 .dialog-close{min-height:44px;min-width:44px}
+/* Closing remains native. Browsers with discrete transitions retain the outgoing
+   top layer briefly without delaying close events, focus or history traversal. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog {
+    transform-origin: var(--open-x,50%) var(--open-y,50%);
+    opacity: 0;
+    transform: scale(.978);
+    transition: opacity 120ms ease-in, transform 120ms ease-in;
+    transition: opacity 120ms ease-in, transform 120ms ease-in,
+      display 120ms allow-discrete, overlay 120ms allow-discrete;
+  }
+  dialog:not([open]),dialog:not([open])::backdrop { pointer-events: none; }
+  dialog[open] {
+    opacity: 1;
+    transform: none;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(.2,.72,.22,1);
+  }
+  dialog::backdrop {
+    opacity: 0;
+    transition: opacity 120ms ease, display 120ms allow-discrete, overlay 120ms allow-discrete;
+  }
+  dialog[open]::backdrop {opacity:1;transition-duration:180ms}
+  @starting-style {
+    dialog[open] {opacity:0;transform:scale(.958)}
+    dialog[open]::backdrop {opacity:0}
+  }
+  .research-row details[open]>p,.about-paper details[open]>.about-content,
+  .detail-releases[open]>#detail-entries {animation:notes-in 145ms ease-out}
+}
+@keyframes notes-in {from{opacity:.2;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
