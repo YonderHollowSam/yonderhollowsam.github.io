@@ -8,7 +8,15 @@ sekiro:{title:'Sekiro: Shadows Die Twice',genre:'Action adventure',image:'sekiro
 wukong:{title:'Black Myth: Wukong',genre:'Action RPG',image:'wukong',caption:'Black Myth: Wukong',setting:'A world inspired by Journey to the West',focus:'Boss encounters and environments',description:'The Destined One travels through landscapes drawn from Chinese mythology. Staff combat, transformations and encounters with familiar legends shape the journey.'}
 };
 const indexButtons=[...document.querySelectorAll('.game-row')];
+const gameIndex=document.querySelector('.game-index');
 let selected='ds3';
+function alignGameIndex(){
+ // Move just the horizontal list. The main artwork and page stay in place.
+ if(gameIndex.scrollWidth<=gameIndex.clientWidth)return;
+ const row=gameIndex.querySelector('[aria-pressed=true]');
+ const item=row.getBoundingClientRect(), list=gameIndex.getBoundingClientRect();
+ gameIndex.scrollLeft+=item.left-list.left+(item.width-list.width)/2;
+}
 function selectGame(key){
  const item=games[key];if(!item)return;selected=key;
  document.getElementById('game-title').textContent=item.title;
@@ -20,6 +28,7 @@ function selectGame(key){
  document.getElementById('game-focus').textContent=item.focus;
  document.getElementById('open-art').setAttribute('aria-label','Enlarge '+item.title+' artwork');
  indexButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.game===key)));
+ alignGameIndex();
  document.title=item.title+' — M. Example';
 }
 document.querySelectorAll('[data-game]').forEach(button=>button.addEventListener('click',()=>{
@@ -33,6 +42,7 @@ function filterGames(){
  const visible=indexButtons.filter(button=>!button.hidden);
  document.getElementById('filter-status').textContent=visible.length+' games';
  if(!visible.some(button=>button.dataset.game===selected))selectGame(visible[0].dataset.game);
+ else alignGameIndex();
 }
 document.getElementById('game-filter').addEventListener('change',filterGames);
 document.getElementById('open-art').addEventListener('click',()=>{
@@ -44,3 +54,6 @@ const music=document.querySelector('.audio-panel');
 const mediaQuery=matchMedia('(max-width:700px)');
 function placeMusic(){if(mediaQuery.matches){music.classList.add('mobile-music');document.querySelector('.library-main').append(music);}else{music.classList.remove('mobile-music');document.querySelector('.library-sidebar').append(music);}}
 mediaQuery.addEventListener('change',placeMusic);placeMusic();
+alignGameIndex();
+if('ResizeObserver' in window)new ResizeObserver(alignGameIndex).observe(gameIndex);
+else window.addEventListener('resize',alignGameIndex);

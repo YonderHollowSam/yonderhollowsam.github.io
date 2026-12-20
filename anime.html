@@ -34,8 +34,16 @@
   <details class="soundtrack"><summary>Soundtrack</summary><div class="audio-panel"><label class="sr-only" for="anime-music">Choose a track</label><select id="anime-music" data-audio-select="anime-audio"><option value="assets/audio/anime/crossing-field.mp3">crossing field — LiSA</option><option value="assets/audio/anime/styx-helix.mp3">STYX HELIX — MYTH &amp; ROID</option></select><audio id="anime-audio" controls preload="none" aria-label="Anime music" src="assets/audio/anime/crossing-field.mp3"></audio></div></details>
 </aside>
 <main id="main" class="anime-main" tabindex="-1">
-  <div class="collection-heading"><div><h2 id="shelf-heading">Favorites</h2><p id="result-count" class="sr-only" role="status" aria-live="polite">Loading collection…</p></div><div class="collection-search"><label class="sr-only" for="anime-search">Search titles</label><input id="anime-search" type="search" placeholder="Search titles…" autocomplete="off" spellcheck="false"><button type="button" id="clear-search" aria-label="Clear search" hidden>×</button></div></div>
-  <div class="collection-toolbar"><label>View <select id="view-mode"><option value="series">By series</option><option value="entries">Individual entries</option></select></label><label>Sort <select id="sort-mode"><option value="title">Title A–Z</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label></div>
+  <h2 class="sr-only" id="shelf-heading">Favorites</h2>
+  <p id="result-count" class="sr-only" role="status" aria-live="polite">Loading collection…</p>
+  <div class="collection-controls">
+    <div class="collection-search"><label class="sr-only" for="anime-search">Search titles</label><input id="anime-search" type="search" placeholder="Search titles…" autocomplete="off" spellcheck="false"><button type="button" id="clear-search" aria-label="Clear search" hidden>×</button></div>
+    <div class="collection-toolbar">
+      <label>View <select id="view-mode"><option value="series">By series</option><option value="entries">Individual entries</option></select></label>
+      <label>Sort <select id="sort-mode"><option value="title">Title A–Z</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+    </div>
+  </div>
+  <div id="active-filters" role="group" aria-label="Active filters" hidden></div>
   <div id="collection-grid" class="collection-grid" aria-labelledby="shelf-heading"></div>
   <div id="collection-empty" class="collection-empty" hidden><h3>No matching titles</h3><p id="empty-description">Try another title or clear the filters.</p><button id="empty-reset" type="button">Clear filters</button><button id="show-watched" type="button">Browse watched</button></div>
   <div id="collection-error" class="collection-empty" role="alert" hidden><h3>The collection could not be loaded.</h3><p>Keep the assets folder beside this page, then reopen it.</p><button id="retry-load" type="button">Try again</button></div>

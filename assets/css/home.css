@@ -40,7 +40,6 @@ html:has(.home-page) { color-scheme: dark; }
 .chapter-scene {
   position: relative;
   isolation: isolate;
-  min-height: 580px;
   height: 100svh;
   display: grid;
   align-items: center;
@@ -49,14 +48,14 @@ html:has(.home-page) { color-scheme: dark; }
 }
 .chapter-backdrop { position: absolute; z-index: -3; inset: -3%; overflow: clip; }
 .chapter--academic .chapter-backdrop {
-  background: linear-gradient(90deg, #082b1fed 4%, #103e2bd9 38%, #17583fc4 100%), url("../images/home/mos-6502.webp") center / cover;
+  background: linear-gradient(90deg, #082b1ff7, #0a3424ea 35%, #124b34de), url("../images/home/mos-6502.webp") center / cover;
 }
 .chapter--games .chapter-backdrop {
   background: #070305;
 }
 .chapter-atmosphere { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .chapter--anime .chapter-backdrop {
-  background: linear-gradient(90deg, #1a1021e8 0%, #22132bc9 38%, #21132f80), url("../images/anime/anime.webp") center / cover;
+  background: linear-gradient(90deg, #1a1021eb, #22132bd9 38%, #21132fb0), url("../images/anime/anime.webp") center / cover;
 }
 .chapter-layout {
   width: 100%;
@@ -69,8 +68,8 @@ html:has(.home-page) { color-scheme: dark; }
   gap: 50px;
 }
 .chapter h2 { margin: 0; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.4; font-weight: 400; }
-.chapter h2 a { color: var(--ink); text-decoration: none; }
-.chapter h2 a::after { content: ">"; display: inline-block; margin-left: .7em; color: var(--link); opacity: 0; }
+.chapter h2 a { display: inline-block; white-space: nowrap; color: var(--ink); text-decoration: none; }
+.chapter h2 a::after { content: ">"; display: inline-block; margin-left: .38em; color: var(--link); opacity: 0; }
 .chapter h2 a:is(:hover, :focus-visible)::after { opacity: 1; }
 .chapter h2 a:focus-visible, .chapter-art:focus-visible { outline: 1px solid var(--link); outline-offset: 8px; }
 .chapter-art {
@@ -84,8 +83,8 @@ html:has(.home-page) { color-scheme: dark; }
 .chapter-art img { width: 100%; height: 100%; object-fit: cover; }
 .chapter--academic { --ink: #e4f2d9; --link: #e4c675; --chip-gold: #c9aa62; --chip-signal: #ffe4a1; }
 .chapter--academic .chapter-scene { background: #0a2f21; }
-.chapter--academic .chapter-layout { max-width: 1600px; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; padding: 40px 32px 40px 64px; }
-.chapter--academic .chapter-art { height: clamp(420px, 78svh, 800px); max-width: none; background: transparent; }
+.chapter--academic .chapter-layout { max-width: 1600px; grid-template-columns: max-content minmax(0, 1fr); gap: clamp(24px, 3.6vw, 56px); padding: 40px 32px 40px 64px; }
+.chapter--academic .chapter-art { container: schematic / size; height: min(78svh, 800px); background: transparent; }
 .cpu-architecture { --cpu-open: 1; --cpu-core: 1; --cpu-detail: 1; --cpu-bus: 1; --cpu-io: 1; }
 .cpu-diagram { display: block; width: 100%; height: 100%; overflow: visible; }
 .cpu-diagram text { fill: #e5f2d9; font: 400 18px "Fira Code", Consolas, "Courier New", monospace; text-anchor: middle; }
@@ -101,8 +100,8 @@ html:has(.home-page) { color-scheme: dark; }
 .cpu-stage { transform-box: view-box; transform: translateX(calc((1 - var(--cpu-core)) * var(--cpu-shift))); }
 .cpu-fetch { --cpu-shift: 28px; }
 .cpu-execute { --cpu-shift: -28px; }
-.cpu-stage-boundary { fill: #103a29; stroke: #57905d; stroke-width: 1; }
-.cpu-diagram .cpu-stage-label { fill: #cbe3b5; font-size: 17px; }
+.cpu-stage-boundary { fill: #103a29; stroke: #6a9c74; stroke-width: 1; }
+.cpu-diagram .cpu-stage-label { fill: #cbe3b5; font-size: 16px; }
 .cpu-block { fill: #1b5b3d; stroke: #a6b56a; stroke-width: 1.2; }
 .cpu-alu-symbol { fill: #24794e; }
 .cpu-details { opacity: var(--cpu-detail); }
@@ -115,17 +114,34 @@ html:has(.home-page) { color-scheme: dark; }
 .cpu-junctions { fill: var(--chip-gold); }
 .cpu-control-path { fill: none; stroke: #83bb72; stroke-width: 1.2; stroke-dasharray: 4 4; }
 .cpu-io { opacity: var(--cpu-io); }
-.cpu-traces { fill: none; stroke: var(--chip-gold); stroke-width: 1.3; opacity: calc(var(--cpu-io) * .72); }
+.cpu-traces { fill: none; stroke: var(--chip-gold); stroke-width: 1.45; opacity: calc(var(--cpu-io) * .72); }
 .cpu-signals { fill: none; stroke: var(--chip-signal); stroke-width: 1.6; stroke-linecap: butt; }
 .cpu-signals > :is(path, use) { stroke-dasharray: 100 100; stroke-dashoffset: 100; opacity: 0; }
 .cpu-io-signals > use:not(.is-energized) { display: none; }
 .cpu-label-mobile { display: none; }
+/* SVG text scales with the diagram, including in short landscape windows. */
+@container schematic (max-width: 850px) or (max-height: 566px) {
+  .cpu-label-desktop { display: none; }
+  .cpu-label-mobile { display: initial; }
+  .cpu-diagram text { font-size: 23px; }
+  .cpu-diagram .cpu-stage-label { font-size: 20px; }
+}
+@container schematic (max-width: 635px) or (max-height: 424px) {
+  .cpu-diagram text { font-size: 29px; }
+  .cpu-diagram .cpu-stage-label { font-size: 24px; }
+}
+@container schematic (max-width: 460px) or (max-height: 330px) {
+  .cpu-diagram text { font-size: 32px; }
+  .cpu-diagram .cpu-stage-label { font-size: 27px; }
+  .cpu-diagram .cpu-cover-label { font-size: 50px; }
+}
 
 .chapter--games { --ink: #e6a66b; --link: #f5c995; }
 .chapter--games .chapter-scene { background: #070305; }
 .chapter--games .chapter-layout { grid-template-columns: minmax(0, 1.45fr) minmax(250px, .75fr); grid-template-areas: "art title"; }
 .chapter--games h2 { grid-area: title; }
-.chapter--games .chapter-art { grid-area: art; height: clamp(340px, 66svh, 680px); background: transparent; }
+/* Match the supplied artwork so the ember origin and the visible image share bounds. */
+.chapter--games .chapter-art { grid-area: art; justify-self: center; width: min(100%, 88svh, 906px); height: auto; aspect-ratio: 4/3; background: transparent; }
 .chapter--games .chapter-art img { object-fit: contain; mix-blend-mode: screen; }
 .chapter--anime { --ink: #eee0ed; --link: #d9b5d4; }
 .chapter--anime .chapter-scene { background: #17131c; }
@@ -170,24 +186,35 @@ html:has(.home-page) { color-scheme: dark; }
   .chapter-layout { padding-right: 32px; padding-left: 32px; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; }
   .chapter--games .chapter-layout { grid-template-columns: minmax(0, 1fr) 230px; }
   .chapter h2 { font-size: 30px; }
-  .chapter--academic .chapter-layout { grid-template-columns: 140px minmax(0, 1fr); padding-left: 32px; padding-right: 12px; gap: 10px; }
+  .chapter--academic .chapter-layout { padding-left: 32px; padding-right: 12px; gap: 22px; }
 }
-@media (max-width: 700px) {
-  .chapter-scene { min-height: 600px; }
-  .chapter-layout { padding: 40px 26px; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+@media (max-width: 700px), (max-width: 950px) and (orientation: portrait) {
+  .chapter-layout { padding: 4svh 26px; grid-template-columns: minmax(0, 1fr); gap: min(4svh, 30px); }
   .chapter--games .chapter-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "title"; }
   .chapter h2 { font-size: 28px; }
-  .chapter-art, .chapter--games .chapter-art { width: 100%; height: clamp(300px, 53svh, 500px); }
-  .chapter--academic .chapter-layout { padding: 40px 0; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .chapter--anime .chapter-art { height: min(104vw, 52svh, 500px); }
+  .chapter--games .chapter-art { width: min(100%, 78svh); }
+  .chapter--academic .chapter-layout { padding: 4svh 10px; grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .chapter--academic h2 { padding: 0 26px; }
-  .chapter--academic .chapter-art { height: clamp(320px, 53svh, 520px); }
-  .cpu-diagram { width: 122%; margin-left: -11%; }
-  .cpu-diagram text { font-size: 32px; }
-  .cpu-diagram .cpu-stage-label { font-size: 27px; }
-  .cpu-diagram .cpu-cover-label { font-size: 50px; }
-  .cpu-label-desktop { display: none; }
-  .cpu-label-mobile { display: initial; }
+  .chapter--academic .chapter-art { height: min(68vw, 63svh); }
   .home-footer { padding: 24px 26px; }
+}
+@media (max-width: 600px) {
+  .chapter--academic .chapter-layout { padding-inline: 0; }
+  .chapter--academic .chapter-art { height: min(84vw, 62svh); }
+  .cpu-diagram { width: 122%; margin-left: -11%; }
+}
+@media (orientation: landscape) and (max-height: 580px) and (min-width: 480px) {
+  .chapter-layout, .chapter--academic .chapter-layout {
+    padding: 3svh 3vw;
+    gap: 3vw;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+  .chapter h2 { padding: 0; font-size: clamp(20px, 3vw, 28px); }
+  .chapter--games .chapter-layout { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "art title"; }
+  .chapter--games .chapter-art { width: min(100%, 114svh); }
+  .chapter--academic .chapter-art, .chapter--anime .chapter-art { height: 86svh; }
+  .cpu-diagram { width: 100%; margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .terminal-cursor { animation: none !important; }

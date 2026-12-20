@@ -82,12 +82,36 @@ function writeUrl(){
   if(location.protocol==='file:'){url.hash=url.search.slice(1);url.search='';}
   try{history.replaceState(null,'',url);}catch{/* Filtering still works in restricted local-file browsers. */}
 }
+function renderActiveFilters(){
+  const group=$('active-filters');
+  const buttons=[];
+  for(const key of ['origin','topic','year','format']){
+    if(filters[key]===DEFAULT_FILTERS[key])continue;
+    const select=$(filterControls[key]);
+    const label=select.labels[0].textContent+' · '+select.selectedOptions[0].textContent;
+    const button=element('button','remove-filter',label);
+    button.type='button';
+    button.setAttribute('aria-label','Remove '+label+' filter');
+    const index=buttons.length;
+    button.addEventListener('click',()=>{
+      filters[key]=DEFAULT_FILTERS[key];
+      filters.page=1;
+      render();
+      const target=group.children[index]||group.lastElementChild||document.querySelector('.browse-filters summary');
+      target.focus();
+    });
+    buttons.push(button);
+  }
+  group.replaceChildren(...buttons);
+  group.hidden=!buttons.length;
+}
 function render(){
   if(!collection)return;
   result=queryCollection(collection,filters);filters.page=result.page;
   $('shelf-heading').textContent=labels[filters.shelf];
   document.querySelectorAll('[data-shelf]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.shelf===filters.shelf)));
   for(const [key,id] of Object.entries(filterControls))$(id).value=filters[key];
+  renderActiveFilters();
   $('anime-search').value=filters.query;$('clear-search').hidden=!filters.query;
   const count=plural(result.entries.length,'entry','entries');
   $('result-count').textContent=filters.view==='series'?`${plural(result.items.length,'series','series')} · ${count}`:count;
