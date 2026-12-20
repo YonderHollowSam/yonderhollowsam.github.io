@@ -24,10 +24,10 @@
   <details class="browse-filters">
     <summary>Filters</summary>
     <div class="filter-panel">
-    <div class="filter-field"><label for="origin-filter">Origin</label><select id="origin-filter"><option value="all">All origins</option><option value="JP">Japanese</option><option value="CN">Chinese · Donghua</option></select></div>
-    <div class="filter-field"><label for="topic-filter">Genre</label><select id="topic-filter"><option value="all">All genres</option></select></div>
-    <div class="filter-field"><label for="year-filter">Release year</label><select id="year-filter"><option value="all">All years</option></select></div>
-    <div class="filter-field"><label for="format-filter">Format</label><select id="format-filter"><option value="all">All formats</option><option value="tv">TV</option><option value="movie">Movies</option><option value="web">Web series</option><option value="ova">OVA / OAD</option></select></div>
+    <div class="filter-field"><label for="origin-filter">Origin</label><select autocomplete="off" id="origin-filter"><option value="all">All origins</option><option value="JP">Japanese</option><option value="CN">Chinese · Donghua</option></select></div>
+    <div class="filter-field"><label for="topic-filter">Genre</label><select autocomplete="off" id="topic-filter"><option value="all">All genres</option></select></div>
+    <div class="filter-field"><label for="year-filter">Release year</label><select autocomplete="off" id="year-filter"><option value="all">All years</option></select></div>
+    <div class="filter-field"><label for="format-filter">Format</label><select autocomplete="off" id="format-filter"><option value="all">All formats</option><option value="tv">TV</option><option value="movie">Movies</option><option value="web">Web series</option><option value="ova">OVA / OAD</option></select></div>
     <button class="reset-filters" id="reset-filters" type="button">Clear filters</button>
     </div>
   </details>
@@ -37,10 +37,10 @@
   <h2 class="sr-only" id="shelf-heading">Favorites</h2>
   <p id="result-count" class="sr-only" role="status" aria-live="polite">Loading collection…</p>
   <div class="collection-controls">
-    <div class="collection-search"><label class="sr-only" for="anime-search">Search titles</label><input id="anime-search" type="search" placeholder="Search titles…" autocomplete="off" spellcheck="false"><button type="button" id="clear-search" aria-label="Clear search" hidden>×</button></div>
+    <div class="collection-search"><label class="sr-only" for="anime-search">Search titles</label><input maxlength="200" id="anime-search" type="search" placeholder="Search titles…" autocomplete="off" spellcheck="false"><button type="button" id="clear-search" aria-label="Clear search" hidden>×</button></div>
     <div class="collection-toolbar">
-      <label>View <select id="view-mode"><option value="series">By series</option><option value="entries">Individual entries</option></select></label>
-      <label>Sort <select id="sort-mode"><option value="title">Title A–Z</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+      <label>View <select autocomplete="off" id="view-mode"><option value="series">By series</option><option value="entries">Individual entries</option></select></label>
+      <label>Sort <select autocomplete="off" id="sort-mode"><option value="title">Title A–Z</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
     </div>
   </div>
   <div id="active-filters" role="group" aria-label="Active filters" hidden></div>
@@ -54,7 +54,7 @@
 <footer class="site-footer"><a href="design.html#sources">Artwork &amp; sources</a><a href="games.html">← Game library</a></footer>
 </div>
 <dialog id="series-dialog" aria-labelledby="detail-title">
-  <div class="detail-topbar"><button class="dialog-close" data-close type="button" aria-label="Close">×</button></div>
+  <div class="detail-topbar"><button class="dialog-close" data-close type="button" aria-label="Close" autofocus>×</button></div>
   <div class="detail-intro"><img id="detail-cover" alt="" width="160" height="240"><div><h2 id="detail-title"></h2><p id="detail-meta"></p></div></div>
   <div id="detail-stories" class="detail-stories"></div>
   <details id="detail-releases" class="detail-releases"><summary>In my collection</summary><div id="detail-entries" class="detail-entries"></div></details>

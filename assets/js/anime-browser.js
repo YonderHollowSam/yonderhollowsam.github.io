@@ -75,13 +75,98 @@ function readUrl(){
   }
   filters.query=(params.get('q')||'').slice(0,200);
   filters.page=Math.max(1,Math.floor(Number(params.get('page'))||1));
+  return params.get('detail');
 }
-function writeUrl(){
-  const url=new URL(location.href);url.search='';
-  for(const [key,value] of Object.entries(filters))if(value!==DEFAULT_FILTERS[key])url.searchParams.set(key==='query'?'q':key,String(value));
+// On disk only the fragment may change. Keep the same parameter names in both modes.
+function listUrl(detail){
+  const url=new URL(location.href);
+  url.search='';
+  url.hash='';
+  for(const [key,value] of Object.entries(filters)){
+    if(value!==DEFAULT_FILTERS[key])url.searchParams.set(key==='query'?'q':key,String(value));
+  }
+  if(detail)url.searchParams.set('detail',detail);
   if(location.protocol==='file:'){url.hash=url.search.slice(1);url.search='';}
-  try{history.replaceState(null,'',url);}catch{/* Filtering still works in restricted local-file browsers. */}
+  return url;
 }
+
+const shelves=document.querySelector('.anime-sidebar');
+const filterMenu=document.querySelector('.browse-filters');
+const popovers=[...shelves.querySelectorAll('details')];
+let activeDetail=null;
+
+function saveListPosition(card){
+  const focus=document.activeElement;
+  const control=filterMenu.contains(focus)?'filters':focus.id;
+  setLibraryHistory('replace',location.href,{card,control,top:scrollY});
+}
+
+function changeList(changes,{typing=false,atTop=false}={}){
+  const next={...filters,page:1,...changes};
+  if(Object.keys(next).every(key=>next[key]===filters[key]))return;
+  if(!typing)saveListPosition();
+  Object.assign(filters,next);
+  setLibraryHistory(typing?'replace':'push',listUrl());
+  render();
+  if(atTop){
+    shelves.scrollIntoView({block:'start',behavior:'instant'});
+    shelves.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  }
+}
+
+function poster(key){
+  const index=result.visible.findIndex(item=>item.key===key);
+  return grid.children[index]?.querySelector('button');
+}
+
+function showDetail(item,restore=false){
+  const button=poster(item.key);
+  if(!restore)saveListPosition(item.key);
+  const pushed=restore?history.state?.fromList:
+    setLibraryHistory('push',listUrl(item.key),{fromList:true});
+  activeDetail={button,pushed};
+  openSeries(item);
+  showSiteDialog(dialog,button);
+}
+
+function restoreList(){
+  if(!collection)return;
+  // A browser traversal already selected the destination. Do not pop it twice.
+  activeDetail=null;
+  if(dialog.open)dialog.close();
+  for(const popover of popovers)popover.open=false;
+  const previous=listUrl().href;
+  Object.assign(filters,DEFAULT_FILTERS);
+  const detail=readUrl();
+  const requestedPage=filters.page;
+  if(!result||previous!==listUrl().href)render();
+  const item=result.visible.find(entry=>entry.key===detail);
+  if(item){
+    showDetail(item,true);
+    return;
+  }
+  if(detail||filters.page!==requestedPage)setLibraryHistory('replace',listUrl(),history.state);
+  const state=history.state;
+  if(!state)return;
+  const control=state.control==='filters'?filterMenu.querySelector('summary'):$(state.control);
+  const target=poster(state.card)||control;
+  target?.focus({preventScroll:true});
+  if(Number.isFinite(state.top))scrollTo(0,state.top);
+}
+
+dialog.addEventListener('close',()=>{
+  if(!activeDetail||dialog.open)return;
+  const {button,pushed}=activeDetail;
+  activeDetail=null;
+  if(pushed){
+    history.back();
+  }else{
+    // A direct link has no preceding list entry in this tab.
+    setLibraryHistory('replace',listUrl());
+    button.focus({preventScroll:true});
+    button.scrollIntoView({block:'nearest'});
+  }
+});
 function renderActiveFilters(){
   const group=$('active-filters');
   const buttons=[];
@@ -94,9 +179,7 @@ function renderActiveFilters(){
     button.setAttribute('aria-label','Remove '+label+' filter');
     const index=buttons.length;
     button.addEventListener('click',()=>{
-      filters[key]=DEFAULT_FILTERS[key];
-      filters.page=1;
-      render();
+      changeList({[key]:DEFAULT_FILTERS[key]});
       const target=group.children[index]||group.lastElementChild||document.querySelector('.browse-filters summary');
       target.focus();
     });
@@ -112,7 +195,8 @@ function render(){
   document.querySelectorAll('[data-shelf]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.shelf===filters.shelf)));
   for(const [key,id] of Object.entries(filterControls))$(id).value=filters[key];
   renderActiveFilters();
-  $('anime-search').value=filters.query;$('clear-search').hidden=!filters.query;
+  if($('anime-search').value!==filters.query)$('anime-search').value=filters.query;
+  $('clear-search').hidden=!filters.query;
   const count=plural(result.entries.length,'entry','entries');
   $('result-count').textContent=filters.view==='series'?`${plural(result.items.length,'series','series')} · ${count}`:count;
   const fragment=document.createDocumentFragment();
@@ -122,7 +206,7 @@ function render(){
     const frame=element('span','cover-frame');
     const image=new Image();image.src=item.poster.cover;image.alt='';image.width=200;image.height=300;image.loading=index<4?'eager':'lazy';image.decoding='async';frame.append(image);
     button.append(frame,element('span','card-title',item.title),element('span','card-meta',yearRange(item)));
-    button.addEventListener('click',()=>openSeries(item));card.append(button);fragment.append(card);
+    button.addEventListener('click',()=>showDetail(item));card.append(button);fragment.append(card);
   });
   grid.replaceChildren(fragment);
   $('collection-empty').hidden=result.items.length>0;
@@ -131,7 +215,7 @@ function render(){
   document.querySelector('.collection-pagination').hidden=result.pages<=1;
   $('previous-page').disabled=result.page===1;$('next-page').disabled=result.page===result.pages;
   $('page-count').textContent=`${result.page} / ${result.pages}`;
-  writeUrl();
+  if(result.pages>1)$('result-count').textContent+=' · Page '+result.page+' of '+result.pages;
 }
 function openSeries(item){
   const series=collection.bySeries.get(item.seriesId);
@@ -159,23 +243,52 @@ function openSeries(item){
     if(entry.yearNote){const note=element('p','year-note',entry.yearNote);if(entry.yearSource)note.append(' ',external('Year reference ↗',entry.yearSource));body.append(note);}
     row.append(body);fragment.append(row);
   });
-  $('detail-entries').replaceChildren(fragment);dialog.showModal();dialog.scrollTop=0;
-  dialog.querySelector('[data-close]').focus();
+  $('detail-entries').replaceChildren(fragment);
 }
-function resetFilters(){Object.assign(filters,{origin:'all',topic:'all',year:'all',format:'all',query:'',page:1});render();}
+function resetFilters(){
+  changeList({origin:'all',topic:'all',year:'all',format:'all',query:''});
+}
 function bindControls(){
-  const popovers=[...document.querySelectorAll('.anime-sidebar details')];
-  popovers.forEach(details=>details.addEventListener('toggle',()=>{if(details.open)popovers.filter(other=>other!==details).forEach(other=>{other.open=false;});}));
-  document.addEventListener('click',event=>popovers.forEach(details=>{if(!details.contains(event.target))details.open=false;}));
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')popovers.filter(details=>details.open).forEach(details=>{details.open=false;details.querySelector('summary').focus();});});
-  document.querySelectorAll('[data-shelf]').forEach(button=>button.addEventListener('click',()=>{filters.shelf=button.dataset.shelf;filters.page=1;render();}));
-  for(const [key,id] of Object.entries(filterControls))$(id).addEventListener('change',event=>{filters[key]=event.target.value;filters.page=1;render();});
-  $('anime-search').addEventListener('input',event=>{filters.query=event.target.value.slice(0,200);filters.page=1;render();});
-  $('clear-search').addEventListener('click',()=>{filters.query='';filters.page=1;render();$('anime-search').focus();});
-  $('reset-filters').addEventListener('click',resetFilters);$('empty-reset').addEventListener('click',resetFilters);
-  $('show-watched').addEventListener('click',()=>{filters.shelf='watched';filters.page=1;render();});
-  for(const [id,delta] of [['previous-page',-1],['next-page',1]])$(id).addEventListener('click',()=>{filters.page+=delta;render();$('main').scrollIntoView({block:'start',behavior:'instant'});$('main').focus({preventScroll:true});});
-  window.addEventListener('popstate',()=>{Object.assign(filters,DEFAULT_FILTERS);readUrl();render();});
+  for(const details of popovers){
+    details.addEventListener('toggle',()=>{
+      if(details.open)for(const other of popovers)if(other!==details)other.open=false;
+    });
+    details.addEventListener('focusout',event=>{
+      if(event.relatedTarget&&!details.contains(event.relatedTarget))details.open=false;
+    });
+  }
+  document.addEventListener('click',event=>{
+    for(const menu of popovers)if(!menu.contains(event.target))menu.open=false;
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||dialog.open)return;
+    const menu=popovers.find(el=>el.open);
+    if(menu){
+      menu.open=false;
+      menu.querySelector('summary').focus();
+    }
+  });
+  shelves.querySelectorAll('[data-shelf]').forEach(button=>{
+    button.addEventListener('click',()=>changeList({shelf:button.dataset.shelf}));
+  });
+  for(const [key,id] of Object.entries(filterControls)){
+    $(id).addEventListener('change',event=>changeList({[key]:event.target.value}));
+  }
+  const search=$('anime-search');
+  function updateQuery(){changeList({query:search.value.slice(0,200)},{typing:true});}
+  search.addEventListener('compositionend',updateQuery);
+  search.addEventListener('input',event=>{if(!event.isComposing)updateQuery();});
+  $('clear-search').addEventListener('click',()=>{
+    changeList({query:''},{typing:true});
+    search.focus();
+  });
+  $('reset-filters').addEventListener('click',resetFilters);
+  $('empty-reset').addEventListener('click',()=>{resetFilters();search.focus();});
+  $('show-watched').addEventListener('click',()=>changeList({shelf:'watched'},{atTop:true}));
+  for(const [id,delta] of [['previous-page',-1],['next-page',1]]){
+    $(id).addEventListener('click',()=>changeList({page:filters.page+delta},{atTop:true}));
+  }
+  window.addEventListener('popstate',restoreList);
 }
 function loadCollection(){
   $('collection-error').hidden=true;
@@ -185,7 +298,7 @@ function loadCollection(){
     for(const [key,label] of Object.entries(data.topics))topics.append(new Option(label,key));
     const years=$('year-filter');years.replaceChildren(new Option('All years','all'));
     [...new Set(data.entries.map(entry=>entry.year))].sort((a,b)=>b-a).forEach(year=>years.append(new Option(String(year),String(year))));
-    readUrl();render();
+    restoreList();
   }catch(error){$('result-count').textContent='';$('collection-error').hidden=false;console.error(error);}
 }
 $('retry-load').addEventListener('click',loadCollection);
