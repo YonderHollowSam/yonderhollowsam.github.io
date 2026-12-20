@@ -8,10 +8,52 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="A fictional academic profile, a game library and an anime collection.">
   <title>M. Example — Home</title>
-  <link rel="stylesheet" href="assets/css/common.css">
-  <link rel="stylesheet" href="assets/css/home.css">
-  <link rel="stylesheet" href="assets/css/transitions.css">
-  <script src="assets/js/transitions.js"></script>
+  <!-- The entrance paints from the first response. Styles below the fold follow it. -->
+  <style>
+    @font-face {
+      font-family: "Fira Code";
+      font-style: normal;
+      font-weight: 400 500;
+      font-display: swap;
+      src: url("assets/fonts/fira-code-latin.woff2") format("woff2");
+    }
+    html:root { color-scheme: dark; scrollbar-gutter: stable; }
+    .skip-link { position: fixed; top: -80px; }
+    body.home-page {
+      --page: #090d11;
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      --ink: #dce7e1;
+      --muted: #899c92;
+      --link: #b3d9c3;
+      font-family: "Fira Code", Consolas, "Courier New", monospace;
+      font-variant-ligatures: none;
+    }
+    .home-scroll { overflow: clip; }
+    .home-intro {
+      box-sizing: border-box;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 32px 22px;
+    }
+    .home-intro h1 {
+      display: flex;
+      align-items: center;
+      margin: 0;
+      color: #8abbff;
+      font-size: clamp(24px, 3.2vw, 40px);
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: normal;
+    }
+    .home-intro h1 > span:first-child { color: #608cbd; }
+    .terminal-cursor { width: .52em; height: 1em; margin-left: .35em; background: #8abbff; opacity: .8; }
+    .home-scroll[data-scroll-effects="on"] .home-intro.is-visible .terminal-cursor { animation: cursor-blink 1.3s step-end infinite; }
+    @keyframes cursor-blink { 0%, 45% { opacity: .8; } 46%, 100% { opacity: 0; } }
+  </style>
+  <script src="assets/js/transitions.js" defer fetchpriority="high"></script>
   <script src="assets/js/common.js" defer></script>
   <script src="assets/js/home.js" defer></script>
 </head>
@@ -21,6 +63,9 @@
     <section class="home-intro" aria-label="Personal website">
       <h1><span aria-hidden="true">~/</span>m.example<span class="terminal-cursor" aria-hidden="true"></span></h1>
     </section>
+    <link rel="stylesheet" href="assets/css/common.css">
+    <link rel="stylesheet" href="assets/css/home.css">
+    <link rel="stylesheet" href="assets/css/transitions.css">
     <section id="academic" class="chapter chapter--academic" data-chapter="academic" aria-labelledby="academic-title">
       <div class="chapter-scene">
         <div class="chapter-backdrop" aria-hidden="true"></div>
@@ -273,11 +318,11 @@
     <section id="games" class="chapter chapter--games" data-chapter="games" aria-labelledby="games-title">
       <div class="chapter-scene">
         <div class="chapter-backdrop" aria-hidden="true"></div>
-        <canvas class="chapter-atmosphere" data-atmosphere="embers" aria-hidden="true"></canvas>
+        <canvas class="chapter-atmosphere" width="1" height="1" data-atmosphere="embers" aria-hidden="true"></canvas>
         <div class="chapter-layout">
           <h2 id="games-title"><a href="games.html">games/</a></h2>
           <a class="chapter-art" href="games.html" aria-label="Open game library">
-            <img src="assets/images/games/darksouls1ptd.webp" alt="A black knight holding a sword amid curling fire" width="1920" height="1440" loading="lazy">
+            <img src="assets/images/games/darksouls1ptd.webp" srcset="assets/images/games/darksouls1ptd-1024.webp 1024w, assets/images/games/darksouls1ptd.webp 1920w" sizes="(max-width:700px) calc(100vw - 52px), (max-width:950px) and (orientation:portrait) calc(100vw - 52px), min(66vw, 88svh, 906px)" alt="A black knight holding a sword amid curling fire" width="1920" height="1440" loading="lazy" decoding="async">
           </a>
         </div>
       </div>
@@ -285,11 +330,11 @@
     <section id="anime" class="chapter chapter--anime" data-chapter="anime" aria-labelledby="anime-title">
       <div class="chapter-scene">
         <div class="chapter-backdrop" aria-hidden="true"></div>
-        <canvas class="chapter-atmosphere" data-atmosphere="sakura" aria-hidden="true"></canvas>
+        <canvas class="chapter-atmosphere" width="1" height="1" data-atmosphere="sakura" aria-hidden="true"></canvas>
         <div class="chapter-layout">
           <h2 id="anime-title"><a href="anime.html">anime/</a></h2>
           <a class="chapter-art" href="anime.html" aria-label="Open anime collection">
-            <img src="assets/images/anime/sao.webp" alt="Characters from Sword Art Online with a floating castle behind them" width="1920" height="1080" loading="lazy">
+            <img src="assets/images/anime/sao.webp" alt="Characters from Sword Art Online with a floating castle behind them" width="1920" height="1080" loading="lazy" decoding="async">
             <span class="anime-strip anime-strip--left" aria-hidden="true"></span>
             <span class="anime-strip anime-strip--middle" aria-hidden="true"></span>
             <span class="anime-strip anime-strip--right" aria-hidden="true"></span>

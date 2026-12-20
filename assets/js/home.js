@@ -6,11 +6,10 @@
   const cpu = root.querySelector('.cpu-architecture');
   const chapters = [...root.querySelectorAll('[data-chapter]')].map(section => {
     const canvas = section.querySelector('canvas[data-atmosphere]');
-    const context = canvas?.getContext('2d');
     return {
       section, name: section.dataset.chapter, scene: section.querySelector('.chapter-scene'),
       art: section.querySelector('.chapter-art'),
-      field: context && { canvas, context, kind: canvas.dataset.atmosphere, active: false, time: 0 }
+      field: canvas && { canvas, kind: canvas.dataset.atmosphere, active: false, time: 0 }
     };
   });
   let pending = 0;
@@ -56,16 +55,42 @@
       path.style.setProperty('--phase', (index * .43 - 3) + 's');
     });
   }
+  // Keep changing properties on the affected parts. Inheriting eight changing
+  // custom properties through the whole SVG forces redundant style work.
+  const diagram = cpu.querySelector('.cpu-diagram');
+  const traces = cpu.querySelector('.cpu-traces');
+  const cover = cpu.querySelector('.cpu-cover-label');
+  const fetchStage = cpu.querySelector('.cpu-fetch');
+  const executeStage = cpu.querySelector('.cpu-execute');
+  const details = cpu.querySelectorAll('.cpu-details');
+  const bus = cpu.querySelectorAll('.cpu-bus, .cpu-control-path, .cpu-junctions');
+  const tracks = cpu.querySelector('.cpu-datapath');
+  const arrow = cpu.querySelector('#cpu-arrow path');
+  const signals = cpu.querySelectorAll('.cpu-signals');
+
+  function fade(element, opacity) {
+    const next = String(+opacity.toFixed(4));
+    if (element.style.opacity !== next) element.style.opacity = next;
+  }
+  function stage(element, progress) {
+    fade(element, progress);
+    element.style.transform = 'translateY(' + ((1 - progress) * 12).toFixed(3) + 'px)';
+  }
   function revealCpu(t) {
-    const style = cpu.style;
-    set(style, '--cpu-open', ease(t, 0, .56));
-    set(style, '--cpu-io', ease(t, .08, .49));
-    set(style, '--cpu-cover', 1 - ease(t, .25, .38));
-    set(style, '--cpu-fetch', ease(t, .36, .52));
-    set(style, '--cpu-execute', ease(t, .42, .59));
-    set(style, '--cpu-detail', ease(t, .53, .73));
-    set(style, '--cpu-bus', ease(t, .61, .88));
-    set(style, '--cpu-live', ease(t, .73, 1));
+    const scale = .52 + .48 * ease(t, 0, .56);
+    diagram.style.transform = 'scale(' + scale.toFixed(5) + ')';
+    fade(traces, .2 + .52 * ease(t, .08, .49));
+    fade(cover, 1 - ease(t, .25, .38));
+    stage(fetchStage, ease(t, .36, .52));
+    stage(executeStage, ease(t, .42, .59));
+    const detail = ease(t, .53, .73);
+    const connected = ease(t, .61, .88);
+    const live = ease(t, .73, 1);
+    for (const node of details) fade(node, detail);
+    for (const node of bus) fade(node, connected);
+    for (const node of signals) fade(node, live);
+    tracks.style.strokeDashoffset = ((1 - connected) * 100).toFixed(3);
+    fade(arrow, clamp((connected - .92) * 12.5));
   }
 
   // Rasterize the two faces of a petal and each ember temperature only once.
@@ -177,54 +202,124 @@
       stamp(field, sprites[tilt > 0 ? 0 : 1], p.x, p.y, roll, size * widthScale, size, .4 + .46 * p.depth);
     }
   }
-  function sizeField(field, bounds, art) {
-    const { width, height } = bounds;
-    field.origin = { x: art.left - bounds.left, y: art.top - bounds.top, width: art.width, height: art.height };
-    const ratio = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2300000 / (width * height)));
-    if (field.width === width && field.height === height && field.ratio === ratio) return;
-    Object.assign(field, { width, height, ratio });
-    field.canvas.width = Math.round(width * ratio);
-    field.canvas.height = Math.round(height * ratio);
+  // Bound the ember texture to the union of the three plumes, including drift,
+  // the maximum rise and a sprite margin. Petals still span the entire scene.
+  function sizeField(field, scene, art) {
+    const embers = field.kind === 'embers';
+    const x = art.left - scene.left, y = art.top - scene.top;
+    const left = embers ? Math.max(0, Math.floor(x - .04 * art.width - 18)) : 0;
+    const top = embers ? Math.max(0, Math.floor(y - .37 * art.height - 18)) : 0;
+    const right = embers ? Math.min(scene.width, Math.ceil(x + .95 * art.width + 18)) : scene.width;
+    const bottom = embers ? Math.min(scene.height, Math.ceil(y + .90 * art.height + 18)) : scene.height;
+    const width = right - left, height = bottom - top;
+    field.origin = { x: x - left, y: y - top, width: art.width, height: art.height };
+    const small = scene.width < 700;
+    const ratio = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(1440000 / (width * height)));
+    if (embers) Object.assign(field.canvas.style, {
+      left: left + 'px', top: top + 'px', width: width + 'px', height: height + 'px'
+    });
+    if (field.width === width && field.height === height && field.fullRatio === ratio && field.small === small) return;
+    Object.assign(field, { width, height, fullRatio: ratio, small });
+    resizeBuffer(field, ratio);
     if (!field.sprites) {
-      const colors = field.kind === 'embers' ? ['#ffdc93', '#ff9237', '#ed541d'] : ['#ffdae8', '#f29dbe'];
+      const colors = embers ? ['#ffdc93', '#ff9237', '#ed541d'] : ['#ffdae8', '#f29dbe'];
       field.sprites = colors.map(color => makeSprite(field.kind, color));
     }
-    const small = width < 700;
-    field.particles = field.kind === 'embers'
+    field.particles = embers
       ? Array.from({length: small ? 36 : 64}, () => kindle({}, true))
       : Array.from({length: small ? 18 : 32}, () => petal(width, height));
   }
 
+  function resizeBuffer(field, ratio) {
+    field.ratio = ratio;
+    field.canvas.width = Math.round(field.width * ratio);
+    field.canvas.height = Math.round(field.height * ratio);
+    field.samples = field.slow = field.stable = 0;
+  }
+
+  // Ignore isolated stalls. Only scale the transparent atmosphere texture under
+  // sustained pressure. Resize before drawing so particles keep their positions.
+  function adaptBuffer(field, dt) {
+    if (!dt) return;
+    if (field.ratio < field.fullRatio) {
+      field.stable = dt < .020 ? field.stable + 1 : 0;
+      if (field.stable >= 180) resizeBuffer(field, field.fullRatio);
+      return;
+    }
+    if (dt > .025) field.slow++;
+    if (++field.samples < 36) return;
+    if (field.slow >= 12) resizeBuffer(field, field.fullRatio * .8);
+    field.samples = field.slow = 0;
+  }
+
+  function releaseField(field) {
+    if (!field?.width) return;
+    field.canvas.width = field.canvas.height = 1;
+    field.width = field.height = 0;
+    field.particles = null;
+  }
+
+  function prepare(c) {
+    if (c.prepared) return;
+    c.prepared = true;
+    c.section.classList.add('is-prepared');
+    const image = c.art.querySelector('img');
+    if (image) {
+      image.loading = 'eager';
+      // Ask for decoding in the approach window. Native images remain the fallback.
+      image.decode?.().catch(() => {});
+    }
+  }
+
+  // These chapters have fixed viewport-based spans. Cache their document
+  // positions on resize and derive sticky exit from the section bottom.
   function updateScenes() {
     const still = reduced.matches;
     const viewport = innerHeight;
-    const introVisible = intro.getBoundingClientRect().bottom > 0;
-    // Read all geometry before touching the SVG, canvas dimensions or styles.
+    const scroll = window.scrollY;
+    const small = innerWidth < 700;
+    if (layoutDirty) {
+      for (const c of chapters) {
+        const rect = c.section.getBoundingClientRect();
+        c.top = rect.top + scroll;
+        c.bottom = rect.bottom + scroll;
+        c.sceneHeight = c.scene.getBoundingClientRect().height;
+        c.span = viewport + .8 * Math.max(0, rect.height - c.sceneHeight);
+      }
+    }
     for (const c of chapters) {
-      const rect = c.section.getBoundingClientRect();
-      const scene = c.scene.getBoundingClientRect();
-      const span = viewport + .8 * Math.max(0, rect.height - scene.height);
-      const arrival = clamp((viewport - rect.top) / span);
-      const exit = c.name === 'anime' ? 1 : clamp(scene.bottom / scene.height);
+      const top = c.top - scroll, bottom = c.bottom - scroll;
+      const arrival = clamp((viewport - top) / c.span);
+      const exit = c.name === 'anime' ? 1 : clamp(bottom / c.sceneHeight);
       c.t = still ? 1 : arrival * exit;
-      c.visible = !still && rect.bottom > 0 && rect.top < viewport;
+      c.visible = !still && bottom > 0 && top < viewport;
+      c.near = bottom > -viewport && top < 2.5 * viewport;
       c.strength = c.name === 'games' ? ease(c.t, .36, .79) : ease(c.t, .26, .65);
       if (c.field && c.visible && c.strength > 0 && (!c.field.active || layoutDirty)) {
-        c.bounds = c.field.canvas.getBoundingClientRect();
+        c.bounds = c.scene.getBoundingClientRect();
         c.artBounds = c.art.getBoundingClientRect();
       }
     }
-    if (!still && layoutDirty) arrangeSignals(innerWidth < 700 ? 4 : 6);
-    intro.classList.toggle('is-visible', !still && introVisible);
+    if (!still && layoutDirty) arrangeSignals(small ? 4 : 6);
+    intro.classList.toggle('is-visible', !still && scroll < chapters[0].top);
     for (const c of chapters) {
       const { section, name, t, field } = c;
+      if (!c.prepared && c.near && (scroll > 0 || c.visible)) prepare(c);
+      if (!c.near || still) releaseField(field);
+      if (!layoutDirty && c.lastT === t && c.lastVisible === c.visible) continue;
+      c.lastT = t;
+      c.lastVisible = c.visible;
       section.classList.toggle('is-current', c.visible);
-      if (name === 'games') set(section.style, '--reveal', ease(t));
       if (name === 'academic') {
+        section.classList.toggle('is-scaling', c.visible && t < .56);
         section.classList.toggle('is-conducting', c.visible && t > .73);
         revealCpu(t);
+        continue;
       }
+      section.classList.toggle('is-revealing', c.visible && t < 1);
+      if (name === 'games') set(section.style, '--reveal', ease(t));
       if (name === 'anime') {
+        section.classList.toggle('is-complete', t === 1);
         set(c.art.style, '--panel-ink', ease(t, .07, .40));
         set(c.art.style, '--left-offset', 1 - ease(t, .04, .94));
         set(c.art.style, '--center-offset', 1 - ease(t, 0, .83));
@@ -232,11 +327,12 @@
       }
       if (!field) continue;
       set(field.canvas.style, '--strength', c.strength);
-      field.active = c.visible && c.strength > 0;
       if (c.bounds) {
-        sizeField(field, c.bounds, c.artBounds);
+        field.context ??= field.canvas.getContext('2d');
+        if (field.context) sizeField(field, c.bounds, c.artBounds);
         c.bounds = c.artBounds = null;
       }
+      field.active = Boolean(c.visible && c.strength > 0 && field.context);
     }
     layoutDirty = scrollDirty = false;
   }
@@ -252,6 +348,7 @@
     for (const {field} of chapters) {
       if (!field?.active) continue;
       moving = true;
+      adaptBuffer(field, dt);
       field.time += dt;
       field.context.setTransform(1, 0, 0, 1, 0, 0);
       field.context.clearRect(0, 0, field.canvas.width, field.canvas.height);
@@ -280,6 +377,14 @@
     root.dataset.scrollEffects = reduced.matches ? 'off' : 'on';
     resize();
   }
+  // Start the first texture on intent without intercepting the native input.
+  const prime = () => prepare(chapters[0]);
+  window.addEventListener('wheel', prime, {passive: true, once: true});
+  window.addEventListener('touchstart', prime, {passive: true, once: true});
+  root.addEventListener('focusin', event => {
+    const chapter = chapters.find(c => c.section.contains(event.target));
+    if (chapter) prepare(chapter);
+  });
   window.addEventListener('scroll', queue, {passive: true});
   window.addEventListener('resize', resize, {passive: true});
   document.addEventListener('visibilitychange', () => document.hidden ? stop() : resume());

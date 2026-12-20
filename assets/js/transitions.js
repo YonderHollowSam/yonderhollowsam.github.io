@@ -79,8 +79,8 @@
     }
   });
 
-  // This file is deliberately loaded in the head without defer: pagereveal runs
-  // before the first painted frame, including a page restored from the back cache.
+  // Keep this listener in the first head script. Home can paint its static
+  // introduction during a cold visit while the remaining styles load.
   window.addEventListener('pagereveal', event => {
     const to = worldAt(location.href);
     const handoff = takeHandoff(to);

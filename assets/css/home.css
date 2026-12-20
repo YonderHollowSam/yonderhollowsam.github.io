@@ -1,41 +1,10 @@
-@font-face {
-  font-family: "Fira Code";
-  font-style: normal;
-  font-weight: 400 500;
-  font-display: swap;
-  src: url("../fonts/fira-code-latin.woff2") format("woff2");
+/* The first viewport and Fira Code declaration are inline in index.html. */
+/* Preview start */
+.home-scroll {
+  --knight-preview: url("data:image/webp;base64,UklGRnAFAABXRUJQVlA4WAoAAAAgAAAAbwAAUwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggggMAALATAJ0BKnAAVAA+sVKhTSckoyIodGrQ4BYJYwDSVYk/hu0OhUU+4faHXsoSXgc637dG4iI968Jly3jsrS9zYKteCZvlGi8a0olO/ODeEbLb0Dg/+Y1wPfrKxTCv9IG7zwBPjwUJsaCxvLuh0DRdja+0F9ckcmCoXBVUuivtfLgz4DMGg9BN7gDjJAJxGz7OWXEUsAgEZ09nN60pxdioDw3qxZOH3cAA/vmSPuedHKQWHKB/lHnC4Odsm+ESwfsP7ejtzuUibbs5wbbJMX3ZmZNrRm4E4fuVEVD0DpCnCyMH5VZTKHKYy5v8UoGNBI2xPNFR9N9o167b7RpLXiMVrY++LOtGRVSElQui3U/Qbb4fspjAhNuATsxAeQCesT6jS3ec4tHMoFBAL9P2utsTFymQ35z4YkTu5WL7GqMOto/A1rKyH8npTv+8MEZHi1TrpKPMpUmlvYTkmCT6NLcOuFfVjEcgiz0N1boTq/QaWdlg4KRVDtZr6RWQK3xbMVrR3+htPJtIiOLoMLuXiD54sGoe/B5znZZaqK67DuUl6w8bzCod/JESoLFyfbJy79H2I+5lNqmYdqoxZX4G/kz7OqKJIMht/AhTzd2X3Jp8a+A1X55EoLK06xviisVJGDR5QCBKu8+3LBWrgbJwZK6RDAi6tXxx8r4hN10iyQobzdHFh8lIK0KUAvvwOMh6hDpGr96UlKY6sHuRvVSGdZ6MGtOpwLCyhtRDvWYTofUouYUiCT2Uv/PUtJZzFlTBJqKJ405C37e93s81C7qdPpCZ9/N6Z6+xXIRf6KH5ProSqCzF1+XiBsPsPRYmHARKa+7BkI3s7MrOJoZKu1gNeJm6VuiReu6k0512iJoSvqjkZE5K/C8s5CmPVXOh/iY2h9jd5yN2UxLx/iToDVcCwJ0Ck4wGKxaqwQ8H+FFQjI9k2Q2Gv71TX/5Om1bGSl30A1hH4tKnbVS5sNitz8wRqlX6LQgtQMAJFNyHepznIye8fMX3m2AqZJUCCJbcg4ItkZH820zNV4vCDQE+GOZAAFRM31Sfdf0nxDXE3j1f/bGQ0oNwd+/7dOVCdwgw+V3x3c0hkR+JqR2pWue6yOwQaKTvTXAUpxJbHM/SQ+T6Jv6wOdyzY5O+Zn8yOI+H9NePdQlUlFTPWZxDHIDAFI/YEJakNcaDSDSXCQ46LmIAhQdtu8gAAAA=");
+  --illustration-preview: url("data:image/webp;base64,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");
 }
-html:has(.home-page) { color-scheme: dark; }
-.home-page {
-  --page: #090d11;
-  --ink: #dce7e1;
-  --muted: #899c92;
-  --link: #b3d9c3;
-  font-family: "Fira Code", Consolas, "Courier New", monospace;
-  font-variant-ligatures: none;
-}
-.home-scroll { overflow: clip; }
-.home-intro {
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: 32px 22px;
-}
-.home-intro h1 {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  color: #8abbff;
-  font-size: clamp(24px, 3.2vw, 40px);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: normal;
-}
-.home-intro h1 > span:first-child { color: #608cbd; }
-.terminal-cursor { width: .52em; height: 1em; margin-left: .35em; background: #8abbff; opacity: .8; }
-.home-scroll[data-scroll-effects="on"] .home-intro.is-visible .terminal-cursor { animation: cursor-blink 1.3s step-end infinite; }
-@keyframes cursor-blink { 0%, 45% { opacity: .8; } 46%, 100% { opacity: 0; } }
-
+/* Preview end */
 .chapter { --reveal: 1; position: relative; min-height: 100svh; }
 .chapter-scene {
   position: relative;
@@ -48,14 +17,22 @@ html:has(.home-page) { color-scheme: dark; }
 }
 .chapter-backdrop { position: absolute; z-index: -3; inset: -3%; overflow: clip; }
 .chapter--academic .chapter-backdrop {
-  background: linear-gradient(90deg, #082b1ff7, #0a3424ea 35%, #124b34de), url("../images/home/mos-6502.webp") center / cover;
+  --texture: url("../images/home/mos-6502.webp");
+  background: linear-gradient(90deg, #082b1ff7, #0a3424ea 35%, #124b34de), var(--texture) center / cover;
 }
 .chapter--games .chapter-backdrop {
   background: #070305;
 }
 .chapter-atmosphere { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .chapter--anime .chapter-backdrop {
-  background: linear-gradient(90deg, #1a1021eb, #22132bd9 38%, #21132fb0), url("../images/anime/anime.webp") center / cover;
+  --texture: url("../images/anime/anime.webp");
+  background: linear-gradient(90deg, #1a1021eb, #22132bd9 38%, #21132fb0), var(--texture) center / cover;
+}
+@media (max-width: 600px) {
+  .chapter--academic .chapter-backdrop { --texture: url("../images/home/mos-6502-640.webp"); }
+}
+@media (max-width: 1400px) {
+  .chapter--anime .chapter-backdrop { --texture: url("../images/anime/anime-1280.webp"); }
 }
 .chapter-layout {
   width: 100%;
@@ -85,48 +62,36 @@ html:has(.home-page) { color-scheme: dark; }
 .chapter--academic .chapter-scene { background: #0a2f21; }
 .chapter--academic .chapter-layout { max-width: 1600px; grid-template-columns: max-content minmax(0, 1fr); gap: clamp(24px, 3.6vw, 56px); padding: 40px 32px 40px 64px; }
 .chapter--academic .chapter-art { container: schematic / size; height: min(78svh, 800px); background: transparent; }
-.cpu-architecture {
-  --cpu-open: 1; --cpu-io: 1; --cpu-cover: 0;
-  --cpu-fetch: 1; --cpu-execute: 1; --cpu-detail: 1; --cpu-bus: 1; --cpu-live: 0;
-}
 .cpu-diagram { display: block; width: 100%; height: 100%; overflow: visible; }
 .cpu-diagram text { fill: #e5f2d9; font: 400 18px "Fira Code", Consolas, "Courier New", monospace; text-anchor: middle; }
-.cpu-diagram { transform-origin: center; transform: scale(calc(.52 + var(--cpu-open) * .48)); }
-.chapter--academic.is-current .cpu-diagram { will-change: transform; }
+.cpu-diagram { transform-origin: center; }
+.chapter--academic.is-scaling .cpu-diagram { will-change: transform; }
 .cpu-package { fill: #0d402c; stroke: var(--chip-gold); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .cpu-die-boundary { fill: none; stroke: #4b8053; stroke-width: 1; }
 .cpu-pin-one { fill: #ebce83; }
 .cpu-architecture:focus-visible { outline: none; }
 .cpu-architecture:focus-visible .cpu-package { stroke: #fff0bd; stroke-width: 2; }
 .cpu-pins { fill: #c4a258; stroke: #ebcf86; stroke-width: .5; }
-.cpu-diagram .cpu-cover-label { font-size: 38px; opacity: var(--cpu-cover); }
-.cpu-stage { opacity: var(--stage); transform: translateY(calc((1 - var(--stage)) * 12px)); }
-.cpu-fetch { --stage: var(--cpu-fetch); }
-.cpu-execute { --stage: var(--cpu-execute); }
+.cpu-diagram .cpu-cover-label { font-size: 38px; opacity: 0; }
 .cpu-stage-boundary { fill: #103a29; stroke: #6a9c74; stroke-width: 1; }
 .cpu-diagram .cpu-stage-label { fill: #cbe3b5; font-size: 16px; }
 .cpu-block { fill: #1b5b3d; stroke: #a6b56a; stroke-width: 1.2; }
 .cpu-alu-symbol { fill: #24794e; }
-.cpu-details { opacity: var(--cpu-detail); }
 .cpu-register-rows { fill: url(#cpu-register-rows); }
 .cpu-diagram #cpu-register-rows path { stroke: #74a761; }
 .cpu-diagram #cpu-arrow path {
   fill: var(--chip-gold);
-  opacity: clamp(0, calc((var(--cpu-bus) - .92) * 12.5), 1);
 }
 .cpu-pipeline-register { fill: #d2b66b; }
-.cpu-bus { opacity: var(--cpu-bus); }
 .cpu-datapath { fill: none; stroke: var(--chip-gold); stroke-width: 1.6; }
 /* All data paths use pathLength=100. Scrolling back retracts the exact same paths. */
 .home-scroll[data-scroll-effects="on"] .cpu-datapath path {
   stroke-dasharray: 100 100;
-  stroke-dashoffset: calc(100 * (1 - var(--cpu-bus)));
 }
-.cpu-control-path, .cpu-junctions { opacity: var(--cpu-bus); }
 .cpu-junctions { fill: var(--chip-gold); }
 .cpu-control-path { fill: none; stroke: #83bb72; stroke-width: 1.2; stroke-dasharray: 4 4; }
-.cpu-traces { fill: none; stroke: var(--chip-gold); stroke-width: 1.45; opacity: calc(.2 + var(--cpu-io) * .52); }
-.cpu-signals { opacity: var(--cpu-live); }
+.cpu-traces { fill: none; stroke: var(--chip-gold); stroke-width: 1.45; opacity: .72; }
+.cpu-signals { opacity: 0; }
 .cpu-signals { fill: none; stroke: var(--chip-signal); stroke-width: 1.6; stroke-linecap: butt; }
 .cpu-signals > :is(path, use) { stroke-dasharray: 100 100; stroke-dashoffset: 100; opacity: 0; }
 .cpu-io-signals > use:not(.is-energized) { display: none; }
@@ -154,7 +119,8 @@ html:has(.home-page) { color-scheme: dark; }
 .chapter--games h2 { grid-area: title; }
 /* Match the supplied artwork so the ember origin and the visible image share bounds. */
 .chapter--games .chapter-art { grid-area: art; justify-self: center; width: min(100%, 88svh, 906px); height: auto; aspect-ratio: 4/3; background: transparent; }
-.chapter--games .chapter-art img { object-fit: contain; mix-blend-mode: screen; }
+.chapter--games .chapter-art img { object-fit: contain; mix-blend-mode: screen; background: var(--knight-preview) center / contain no-repeat; }
+.chapter--anime .chapter-art img { background: var(--illustration-preview) center / cover; }
 .chapter--anime { --ink: #eee0ed; --link: #d9b5d4; }
 .chapter--anime .chapter-scene { background: #17131c; }
 /* Follow the 16:9 source crop rather than slicing through faces at fixed thirds.
@@ -163,7 +129,8 @@ html:has(.home-page) { color-scheme: dark; }
 .anime-strip {
   --edge: 33.333%;
   display: none; position: absolute; inset: 0;
-  background: url("../images/anime/sao.webp") center / cover; pointer-events: none;
+  background: url("../images/anime/sao.webp") center / cover, var(--illustration-preview) center / cover;
+  pointer-events: none;
 }
 @container illustration (aspect-ratio >= 13/10) {
   .anime-strip { --edge: calc(50% - max(25%, 44.5cqh)); }
@@ -174,6 +141,14 @@ html:has(.home-page) { color-scheme: dark; }
 .anime-strip--left { clip-path: inset(0 calc(100% - var(--edge) - .5px) 0 0); }
 .anime-strip--middle { clip-path: inset(0 var(--edge)); }
 .anime-strip--right { clip-path: inset(0 0 0 calc(100% - var(--edge) - .5px)); }
+
+/* Keep the static site complete without scripting. In enhanced mode the next
+   artwork is requested before its scene arrives, well ahead of its reveal. */
+@media (scripting: enabled) {
+  .chapter:not(.is-prepared, :target, :focus-within) .chapter-backdrop { --texture: none; }
+  .chapter:not(.is-prepared, :target, :focus-within) .chapter-art img[loading="lazy"] { display: none; }
+  .chapter:not(.is-prepared, :target, :focus-within) .anime-strip { background-image: none; }
+}
 
 /* Enhancement only: the unenhanced document always shows its links and artwork. */
 .home-scroll[data-scroll-effects="on"] .chapter { min-height: 150svh; }
@@ -194,14 +169,17 @@ html:has(.home-page) { color-scheme: dark; }
 .anime-strip--left { transform: translateY(calc(var(--left-offset, 0) * min(24%, 136px))); }
 .anime-strip--middle { transform: translateY(calc(var(--center-offset, 0) * max(-19%, -110px))); }
 .anime-strip--right { transform: translateY(calc(var(--right-offset, 0) * min(30%, 160px))); }
-.chapter--anime.is-current .anime-strip { will-change: transform; }
-.chapter--games.is-current .chapter-art { will-change: clip-path; }
+.chapter--anime.is-revealing .anime-strip { will-change: transform; }
+.chapter--games.is-revealing .chapter-art { will-change: clip-path; }
+.home-scroll[data-scroll-effects="on"] .chapter--anime.is-complete .chapter-art img { opacity: 1; }
+.home-scroll[data-scroll-effects="on"] .chapter--anime.is-complete .anime-strip { display: none; }
 .home-scroll[data-scroll-effects="on"] .chapter--academic { min-height: 200svh; }
+.chapter--academic:not(.is-conducting) .cpu-signals { display: none; }
 .home-scroll[data-scroll-effects="on"] .cpu-signals > :is(path, use.is-energized) {
   animation: circuit-conduct var(--flow-time, 3s) linear var(--phase, 0s) infinite paused;
 }
 .home-scroll[data-scroll-effects="on"]:not(.is-idle) .chapter--academic.is-conducting .cpu-signals > :is(path, use.is-energized) { animation-play-state: running; }
-.home-scroll[data-scroll-effects="on"] .chapter--anime .chapter-backdrop {
+.home-scroll[data-scroll-effects="on"] .chapter--anime.is-current .chapter-backdrop {
   animation: illustrated-drift 18s ease-in-out infinite alternate paused;
 }
 .home-scroll[data-scroll-effects="on"]:not(.is-idle) .chapter--anime.is-current .chapter-backdrop { animation-play-state: running; }

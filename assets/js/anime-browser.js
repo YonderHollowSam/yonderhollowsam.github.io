@@ -6,10 +6,11 @@ const PAGE_SIZE = 24;
 const DEFAULT_FILTERS = Object.freeze({shelf:'favorites',origin:'all',topic:'all',year:'all',format:'all',query:'',view:'series',sort:'title',page:1});
 const normalizeTitle = value => String(value).normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
+const titleOrder = new Intl.Collator('en',{sensitivity:'base',numeric:true});
 function makeCollection(data) {
   const byId = new Map(data.entries.map(entry => [entry.id,entry]));
   const bySeries = new Map(data.series.map(series => [series.id,{...series,entries:series.entryIds.map(id=>byId.get(id)).sort((a,b)=>a.year-b.year||a.id-b.id)}]));
-  const search = new Map(data.entries.map(entry=>[entry.id,normalizeTitle([entry.title,entry.nativeTitle,entry.originalTitle,...entry.aliases,bySeries.get(entry.seriesId).title].join(' '))]));
+  const search = new Map();
   return {data,byId,bySeries,search};
 }
 
@@ -23,7 +24,13 @@ function queryCollection(collection, filters) {
     if(filters.topic!=='all'&&!entry.topics.includes(filters.topic))return false;
     if(filters.year!=='all'&&String(entry.year)!==filters.year)return false;
     if(filters.format!=='all'&&entry.format!==filters.format)return false;
-    return tokens.every(token=>collection.search.get(entry.id).includes(token));
+    if(!tokens.length)return true;
+    if(!collection.search.has(entry.id)){
+      const titles=[entry.title,entry.nativeTitle,entry.originalTitle,...entry.aliases,collection.bySeries.get(entry.seriesId).title];
+      collection.search.set(entry.id,normalizeTitle(titles.join(' ')));
+    }
+    const text=collection.search.get(entry.id);
+    return tokens.every(token=>text.includes(token));
   });
   const grouped = new Map();
   for(const entry of entries){
@@ -39,7 +46,7 @@ function queryCollection(collection, filters) {
   }
   items.sort((a,b)=>{
     const dateOrder=filters.sort==='newest'?b.lastYear-a.lastYear:filters.sort==='oldest'?a.firstYear-b.firstYear:0;
-    return dateOrder||a.title.localeCompare(b.title,'en',{sensitivity:'base',numeric:true})||a.key.localeCompare(b.key);
+    return dateOrder||titleOrder.compare(a.title,b.title)||a.key.localeCompare(b.key);
   });
   const pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));
   const page=Math.min(Math.max(1,Number(filters.page)||1),pages);
@@ -188,6 +195,17 @@ function renderActiveFilters(){
   group.replaceChildren(...buttons);
   group.hidden=!buttons.length;
 }
+// Restrict work to the current page and a short margin around the viewport.
+// Observe the reserved image boxes so even a rapid jump can load the destination row.
+const covers='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(!isIntersecting||!target.isConnected||!target.dataset.cover)continue;
+    target.src=target.dataset.cover;
+    delete target.dataset.cover;
+    covers.unobserve(target);
+  }
+},{rootMargin:'240px 0px'}) : null;
+
 function render(){
   if(!collection)return;
   result=queryCollection(collection,filters);filters.page=result.page;
@@ -199,16 +217,31 @@ function render(){
   $('clear-search').hidden=!filters.query;
   const count=plural(result.entries.length,'entry','entries');
   $('result-count').textContent=filters.view==='series'?`${plural(result.items.length,'series','series')} · ${count}`:count;
+  covers?.disconnect();
+  const retained=new Map([...grid.querySelectorAll('img[src]')].map(img=>[img.getAttribute('src'),img]));
   const fragment=document.createDocumentFragment();
   result.visible.forEach((item,index)=>{
     const card=element('article','anime-card');
     const button=element('button');button.type='button';button.setAttribute('aria-label',`View ${item.title}`);
     const frame=element('span','cover-frame');
-    const image=new Image();image.src=item.poster.cover;image.alt='';image.width=200;image.height=300;image.loading=index<4?'eager':'lazy';image.decoding='async';frame.append(image);
+    const cover=item.poster.cover;
+    const image=retained.get(cover)||new Image();
+    image.alt='';image.width=200;image.height=300;image.decoding='async';
+    if(!image.hasAttribute('src')){
+      if(covers){
+        image.dataset.cover=cover;
+        covers.observe(image);
+      }else{
+        image.loading=index<4?'eager':'lazy';
+        image.src=cover;
+      }
+    }
+    frame.append(image);
     button.append(frame,element('span','card-title',item.title),element('span','card-meta',yearRange(item)));
     button.addEventListener('click',()=>showDetail(item));card.append(button);fragment.append(card);
   });
   grid.replaceChildren(fragment);
+  grid.setAttribute('aria-busy','false');
   $('collection-empty').hidden=result.items.length>0;
   $('empty-description').textContent=filters.shelf==='favorites'?'No favorites match these filters. Your watched collection may have more.':'Try another title or clear the filters.';
   $('show-watched').hidden=filters.shelf==='watched';
@@ -236,7 +269,7 @@ function openSeries(item){
   const fragment=document.createDocumentFragment();
   series.entries.forEach(entry=>{
     const row=element('article','detail-entry'+(matched.has(entry.id)?' is-selected':''));
-    const image=new Image();image.src=entry.cover;image.alt='';image.width=52;image.height=78;image.loading='lazy';image.decoding='async';row.append(image);
+    const image=new Image();image.alt='';image.width=52;image.height=78;image.loading='lazy';image.decoding='async';image.src=entry.cover;row.append(image);
     const body=element('div');const heading=element('div','entry-heading');heading.append(element('h3','',entry.title),flags([entry]));body.append(heading);
     const metadata=element('p','entry-metadata',`${entry.year} · ${formats[entry.format]} · ${entry.watched?'Watched':'Favorite'}`);
     metadata.append(external('Source ↗',entry.source));body.append(metadata);
@@ -299,7 +332,7 @@ function loadCollection(){
     const years=$('year-filter');years.replaceChildren(new Option('All years','all'));
     [...new Set(data.entries.map(entry=>entry.year))].sort((a,b)=>b-a).forEach(year=>years.append(new Option(String(year),String(year))));
     restoreList();
-  }catch(error){$('result-count').textContent='';$('collection-error').hidden=false;console.error(error);}
+  }catch(error){grid.setAttribute('aria-busy','false');$('result-count').textContent='';$('collection-error').hidden=false;console.error(error);}
 }
 $('retry-load').addEventListener('click',loadCollection);
 bindControls();loadCollection();

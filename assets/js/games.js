@@ -9,6 +9,8 @@ wukong:{title:'Black Myth: Wukong',genre:'Action RPG',image:'wukong',caption:'Bl
 };
 const indexButtons=[...document.querySelectorAll('.game-row')];
 const gameIndex=document.querySelector('.game-index');
+const {srcset:initialSources,sizes:initialSizes}=document.getElementById('game-art');
+let pendingImage;
 const gameFilter=document.getElementById('game-filter');
 const gameTitle=document.getElementById('game-title');
 const openArt=document.getElementById('open-art');
@@ -72,12 +74,25 @@ function showArtwork(image,item,animate){
 
 async function selectGame(key,filter,{fromShelf=false,restore=false,expanded=false}={}){
   const request=++requestId;
+  // A superseded decode must neither take priority nor replace a newer choice.
+  if(pendingImage){
+    pendingImage.removeAttribute('srcset');
+    pendingImage.removeAttribute('src');
+    pendingImage=null;
+  }
   enlargeWhenReady=false;
   const item=games[key];
   const changed=selected!==key||category!==filter;
   artMessage.hidden=true;
   if(selected!==key){
     const image=new Image();
+    pendingImage=image;
+    image.decoding='async';
+    image.fetchPriority='high';
+    if(key==='ds3'){
+      image.sizes=initialSizes;
+      image.srcset=initialSources;
+    }
     openArt.setAttribute('aria-busy','true');
     image.src='assets/images/games/'+item.image+'.webp';
     try{
@@ -90,6 +105,8 @@ async function selectGame(key,filter,{fromShelf=false,restore=false,expanded=fal
       artMessage.hidden=false;
       if(restore)setLibraryHistory('replace',gameUrl());
       return;
+    }finally{
+      if(pendingImage===image)pendingImage=null;
     }
     if(request!==requestId)return;
     showArtwork(image,item,!restore);
@@ -154,6 +171,7 @@ function enlargeArtwork(restore=false){
     return;
   }
   const item=games[selected],image=document.getElementById('dialog-art');
+  // The enlarged view always uses the full file, independent of the shelf's srcset.
   image.src=document.getElementById('game-art').src;
   image.alt=item.caption;
   document.getElementById('dialog-caption').textContent=item.caption;
